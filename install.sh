@@ -55,7 +55,7 @@ def ensure_event(data: dict, event_name: str) -> None:
         raise SystemExit(f"hooks.{event_name} 必须是数组")
 
     # 先移除旧版本安装项，保证升级脚本路径或 timeout 时不会重复响铃。
-    data["hooks"][event_name] = [
+    remaining_hooks = [
         item
         for item in event_hooks
         if not (
@@ -63,6 +63,8 @@ def ensure_event(data: dict, event_name: str) -> None:
             and item.get("codexSoundAlert") == MARKER
         )
     ]
+
+    data["hooks"][event_name] = remaining_hooks
 
     data["hooks"][event_name].append(
         {
@@ -78,9 +80,30 @@ def ensure_event(data: dict, event_name: str) -> None:
     )
 
 
+def remove_event(data: dict, event_name: str) -> None:
+    """移除旧版本配置过的事件，避免一次用户请求过程中重复播放。"""
+    event_hooks = data["hooks"].get(event_name)
+    if not isinstance(event_hooks, list):
+        return
+
+    remaining_hooks = [
+        item
+        for item in event_hooks
+        if not (
+            isinstance(item, dict)
+            and item.get("codexSoundAlert") == MARKER
+        )
+    ]
+
+    if remaining_hooks:
+        data["hooks"][event_name] = remaining_hooks
+    else:
+        data["hooks"].pop(event_name, None)
+
+
 data = load_hooks(HOOKS_JSON)
 ensure_event(data, "Stop")
-ensure_event(data, "PermissionRequest")
+remove_event(data, "PermissionRequest")
 
 HOOKS_JSON.parent.mkdir(parents=True, exist_ok=True)
 with HOOKS_JSON.open("w", encoding="utf-8") as file:
@@ -104,5 +127,5 @@ cat <<'EOF'
 2. 在 Codex CLI 中输入 /hooks。
 3. 信任 codex-cli-sound-alert 相关 hook。
 
-以后 Codex 一轮执行结束，或需要你审批时，会播放提示音。
+以后 Codex 完成当前用户请求并把主动权交回给你时，会播放提示音。
 EOF

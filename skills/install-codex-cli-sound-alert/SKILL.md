@@ -1,13 +1,13 @@
 ---
 name: install-codex-cli-sound-alert
-description: Use when the user wants to install, configure, verify, customize, or uninstall this repository's Codex CLI sound alert hook so Codex plays a sound when a turn stops or approval is requested.
+description: Use when the user wants to install, configure, verify, customize, or uninstall this repository's Codex CLI sound alert hook so Codex plays a sound only when a turn stops and control returns to the user.
 ---
 
 # Install Codex CLI Sound Alert
 
 ## 适用场景
 
-当用户希望给 Codex CLI 安装个人声音提醒时，使用本 skill。目标是运行仓库脚本完成配置，不要手写或重建 hooks 配置。
+当用户希望给 Codex CLI 安装个人声音提醒时，使用本 skill。目标是运行仓库脚本完成配置，不要手写或重建 hooks 配置；提醒只应在 Codex 完成当前用户请求并交回主动权时触发。
 
 ## 工作流
 
@@ -51,10 +51,11 @@ description: Use when the user wants to install, configure, verify, customize, o
 
 ## 触发事件
 
-安装脚本配置两个 Codex CLI hook 事件：
+安装脚本只配置一个 Codex CLI hook 事件：
 
 - `Stop`：Codex 一轮执行结束，等待用户继续输入。
-- `PermissionRequest`：Codex 需要用户批准命令或工具调用。
+
+旧版本曾配置 `PermissionRequest`，新版安装脚本会移除本工具写入的该事件，避免审批中途和最终完成时各响一次。
 
 ## 实现约束
 
